@@ -1,10 +1,10 @@
-# SealedRate BSC testnet proof
+# ClipSeal BSC testnet proof
 
 Status 2026-12-29: **deployed + encrypted campaign/claim verified on BSC testnet (chain 97)**. No mainnet/real funds.
 
 - Brand/deployer (throwaway, testnet only): `0x56b9646f039916305c3565dAAFB712A2aF164043`
 - Creator (throwaway, testnet only): `0x9BB0fA5A65D29df1334A771bd15b4625d8CFCDb6`
-- Keys: `.sealedrate-wallet.json`, mode 0600, gitignored. Never printed/committed.
+- Keys: `.clipseal-wallet.json`, mode 0600, gitignored. Never printed/committed.
 - Faucet claim received: 0.0005 tBNB to brand (enough at 0.1 gwei gas price).
 - Local proof: tests 6/6 (valid $8.455, below-min 0, low-US 0, cap $750, total, double-claim).
 

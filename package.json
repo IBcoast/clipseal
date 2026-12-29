@@ -1,7 +1,7 @@
 {
-  "name": "sealedrate",
+  "name": "clipseal",
   "version": "0.0.0",
-  "description": "SealedRate \u2014 confidential creator payouts with Zama FHE on BSC testnet",
+  "description": "ClipSeal \u2014 confidential creator payouts with Zama FHE on BSC testnet",
   "private": true,
   "license": "BSD-3-Clause-Clear",
   "type": "module",
@@ -42,7 +42,7 @@
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
     "verify:sepolia": "hardhat verify --network sepolia",
-    "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/SealedRate.ts"
+    "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/ClipSeal.ts"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",

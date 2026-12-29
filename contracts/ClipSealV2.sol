@@ -9,10 +9,10 @@ interface IERC7984 {
     function isOperator(address holder, address spender) external view returns (bool);
 }
 
-/// @title SealedRateV2 — FHE payout + ERC-7984 cUSDC settlement
+/// @title ClipSealV2 — FHE payout + ERC-7984 cUSDC settlement
 /// Brand funds escrow (setOperator then fund), creator claim computes payout
 /// under FHE and settles in confidential token (6dp: milli-USD * 1000).
-contract SealedRateV2 is ZamaMultiChainConfig {
+contract ClipSealV2 is ZamaMultiChainConfig {
     uint64 public constant MAX_VIEWS = 10_000_000;
     IERC7984 public immutable token;
     struct Campaign { address brand; euint64 rate; euint64 cap; euint64 minViews; euint64 minUsBps; euint64 totalSpent; bool active; }

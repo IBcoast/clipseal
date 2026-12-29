@@ -5,8 +5,8 @@ import { bscTestnet, sepolia } from '@fhevm/sdk/chains';
 import { sepolia as sepoliaChain } from 'viem/chains';
 import fs from 'node:fs';
 
-const wallet = JSON.parse(fs.readFileSync('.sealedrate-wallet.json', 'utf8'));
-const art = JSON.parse(fs.readFileSync('artifacts/contracts/SealedRate.sol/SealedRate.json', 'utf8'));
+const wallet = JSON.parse(fs.readFileSync('.clipseal-wallet.json', 'utf8'));
+const art = JSON.parse(fs.readFileSync('artifacts/contracts/ClipSeal.sol/ClipSeal.json', 'utf8'));
 const bytecode = typeof art.bytecode === 'string' ? art.bytecode : art.bytecode.object;
 const chain = defineChain({ id: 97, name: 'BSC Testnet', nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 }, rpcUrls: { default: { http: ['https://data-seed-prebsc-1-s1.binance.org:8545'] } } });
 const pub = createPublicClient({ chain, transport: http() });
@@ -48,4 +48,4 @@ const totalHandle = await pub.readContract({ address: addr, abi: art.abi, functi
 console.log('payoutHandle', payoutHandle);
 console.log('totalHandle', totalHandle);
 console.log('finalBrandBal', formatEther(await pub.getBalance({ address: brand.address })), 'finalCreatorBal', formatEther(await pub.getBalance({ address: creator.address })));
-fs.writeFileSync('/tmp/sealedrate-proof.json', JSON.stringify({ contract: addr, deployHash, topHash, campHash, claimHash, payoutHandle, totalHandle }, null, 2));
+fs.writeFileSync('/tmp/clipseal-proof.json', JSON.stringify({ contract: addr, deployHash, topHash, campHash, claimHash, payoutHandle, totalHandle }, null, 2));

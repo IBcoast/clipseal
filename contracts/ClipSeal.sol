@@ -4,7 +4,7 @@ pragma solidity ^0.8.27;
 import {FHE, ebool, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
-/// @title SealedRate — confidential creator payouts (Zama FHE, BSC testnet)
+/// @title ClipSeal — confidential creator payouts (Zama FHE, BSC testnet)
 /// @notice Brand encrypts rate/cap/rules, creator encrypts views/US share.
 ///         The contract computes the capped payout entirely on ciphertexts.
 ///         Only the creator can decrypt their payout; only the brand can
@@ -13,7 +13,7 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 ///      1,000 views. US share in basis points (40% = 4000).
 ///      Honest limit: FHE proves the maths on submitted numbers, not that
 ///      view counts are true — production needs platform-signed analytics.
-contract SealedRate is ZamaMultiChainConfig {
+contract ClipSeal is ZamaMultiChainConfig {
     uint64 public constant MAX_VIEWS = 10_000_000; // overflow guard for mul
 
     struct Campaign {

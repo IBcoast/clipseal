@@ -23,4 +23,5 @@ tmp
 coverage.json
 pnpm-lock.yaml
 yarn.lock
+.clipseal-wallet.json
 .sealedrate-wallet.json

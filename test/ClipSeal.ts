@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
 
-void describe('SealedRate', async function () {
+void describe('ClipSeal', async function () {
   const connection = await network.create();
   const { fhevm, viem } = connection;
   const [brand, creator, creator2, creator3] = await viem.getWalletClients();
@@ -13,7 +13,7 @@ void describe('SealedRate', async function () {
   }
 
   async function setup() {
-    const sr = await viem.deployContract('SealedRate');
+    const sr = await viem.deployContract('ClipSeal');
     // rate $5/1k views = 5000 milli, cap $750, min 1000 views, min 40% US
     const rate = await enc(5000, sr.address, brand.account.address);
     const cap = await enc(750_000, sr.address, brand.account.address);
@@ -31,7 +31,7 @@ void describe('SealedRate', async function () {
   async function claim(sr: Awaited<ReturnType<typeof setup>>, who: typeof creator, views: number, usBps: number) {
     const v = await enc(views, sr.address, who.account.address);
     const u = await enc(usBps, sr.address, who.account.address);
-    const asCreator = await viem.getContractAt('SealedRate', sr.address, { client: { wallet: who } });
+    const asCreator = await viem.getContractAt('ClipSeal', sr.address, { client: { wallet: who } });
     await asCreator.write.submitClaim([0n, v.externalEuint64, v.inputProof, u.externalEuint64, u.inputProof]);
     return fhevm.helpers.decryptUint64({
       euint64: await sr.read.getPayout([0n, who.account.address]),
