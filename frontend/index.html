@@ -18,9 +18,9 @@ footer{margin-top:26px;color:var(--mut);font-size:14px;line-height:1.6}
 <h1>ClipSeal 🔒</h1>
 <p class="sub">Brand encrypts the rate. Creator encrypts the views. Zama FHE computes the payout on ciphertexts — <b>neither side reveals its numbers.</b></p>
 <div class="row">
-<div class="pill">Contract<br><code>0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00</code></div>
+<div class="pill">Contract<br><code>0x1a9a2c8fb15d0e25cdb8a5abb296e0544b01befe</code></div>
 <div class="pill">Live chain check<br><b id="live">checking BSC testnet…</b></div>
-<div class="pill">Explorer<br><a href="https://testnet.bscscan.com/address/0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00" target="_blank">testnet.bscscan.com ↗</a></div>
+<div class="pill">Explorer<br><a href="https://testnet.bscscan.com/address/0x1a9a2c8fb15d0e25cdb8a5abb296e0544b01befe" target="_blank">testnet.bscscan.com ↗</a></div>
 </div>
 
 <div style="margin-top:18px">
@@ -53,14 +53,14 @@ footer{margin-top:26px;color:var(--mut);font-size:14px;line-height:1.6}
 <section class="card" style="margin-top:16px"><h2>FHE result</h2>
 <div class="big" id="result">—</div><p id="detail" class="mut"></p>
 <button onclick="calc()">Compute sealed payout</button>
-<p class="mut">Real proof already on BSC testnet: encrypted campaign
-<a href="https://testnet.bscscan.com/tx/0x0fdd2fc1711bf42bee92675b181cf3ef555c08af7e16a3301bdcb77733efa88f" target="_blank">tx ↗</a> ·
-encrypted claim (1,691 views, 55% US → $8.455)
-<a href="https://testnet.bscscan.com/tx/0xf1df5cd03d500a9422cccc73d3f45ca5cc038d96364ff2d360b1b7fe8dde1855" target="_blank">tx ↗</a>.
-Payout handle decryptable by creator only; total-spent by brand only.</p>
+<p class="mut">Real V2 proof on BSC testnet: encrypted $100 cUSDC escrow fund
+<a href="https://testnet.bscscan.com/tx/0x964fc3ba4edca056c2cde07aa96a685d86bb4c27badba03d2988b4f0e0c09223" target="_blank">tx ↗</a> ·
+encrypted claim + ERC-7984 settlement (1,691 views, 55% US → $8.455 cUSDC to creator)
+<a href="https://testnet.bscscan.com/tx/0xc39c265ffc32eb3dbc8c6898b5b2d9d28d440d8f4b5a11f64802fe399ce5d219" target="_blank">tx ↗</a>.
+Payout/settled handles decryptable by creator only; total-spent by brand only.</p>
 </section>
 
-<footer><b>Honest limit:</b> FHE guarantees the maths on submitted numbers, not that view counts are true — production needs platform-signed analytics. Settlement next: ERC-7984 confidential cUSDT (Zama cUSDCMock on BSC testnet <code>0xbD875FBC6048461f703691793049Da082CeF9e78</code>). Testnet only, no real funds.</footer>
+<footer><b>Honest limit:</b> FHE guarantees the maths on submitted numbers, not that view counts are true — production needs platform-signed analytics. Settlement live: ERC-7984 cUSDCMock on BSC testnet <code>0xbD875FBC6048461f703691793049Da082CeF9e78</code> — escrow funded and claim settled in confidential tokens. Testnet only, no real funds.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -84,7 +84,7 @@ function calc(){
 calc();
 // Live read: campaignCount() selector 0x2c02d9a5? compute via eth_call to known selector for campaignCount
 fetch('https://data-seed-prebsc-1-s1.bnbchain.org:8545',{method:'POST',headers:{'content-type':'application/json'},
- body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:'0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00',data:'0x7274e30d'},'latest']})})
+ body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:'0x1a9a2c8fb15d0e25cdb8a5abb296e0544b01befe',data:'0x7274e30d'},'latest']})})
  .then(r=>r.json()).then(j=>{const n=j.result?parseInt(j.result,16):NaN;
   $('live').textContent=isNaN(n)?'contract reachable, count unread':'✅ '+n+' campaign(s) on chain 97';})
  .catch(()=>$('live').textContent='RPC unreachable from browser');

@@ -16,8 +16,10 @@ mechanism — FHE computation instead of ZK proof, both sides' numbers secret.
 - Double claim blocked; views >10M pay 0 (overflow guard).
 
 Honest limit: FHE proves maths on submitted numbers, not that views are
-true. Production needs platform-signed analytics + ERC-7984 cUSDT settlement
-(Zama cUSDCMock on BSC testnet: `0xbD875FBC6048461f703691793049Da082CeF9e78`).
+true. Production needs platform-signed analytics. Settlement is live in V2
+via ERC-7984 cUSDCMock on BSC testnet
+(`0xbD875FBC6048461f703691793049Da082CeF9e78`, underlying USDCMock
+`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`).
 
 ## Stack
 Hardhat 3 + `@fhevm/solidity` 0.14.9 (`ZamaMultiChainConfig`, BSC testnet
@@ -40,20 +42,22 @@ Testnet only. No real funds.
 - Frontend: `frontend/index.html` — brand/creator views, presets
   (valid / below-minimum / low-US / cap), live BSC testnet campaignCount read,
   links to real encrypted campaign + claim txs. Serve: `python3 -m http.server --directory frontend`
-- Temporary hosted copy (expires 2026-12-31): https://muse.ai/files/1451420171383373/1191888640294784/vh0m5e9sqw6bvw33nr15x7nx/index.html
-- Permanent free host after public repo: GitHub Pages (Settings → Pages → deploy from branch, folder /frontend) or Render Static Site (free, publish dir `frontend`).
+- Live: https://ibcoast.github.io/clipseal/ (GitHub Pages)
 
-## Contract (BSC testnet chain 97)
-`0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00` — proof in PROOF.md.
+## Contracts (BSC testnet chain 97)
+- V1 (FHE payout): `0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00`
+- V2 (FHE payout + ERC-7984 cUSDC settlement):
+  `0x1a9a2c8fb15d0e25cdb8a5abb296e0544b01befe` — deployed + funded + claim
+  settled 2026-12-29, full tx list in PROOF.md.
 
-## V2 settlement (compiled, not yet deployed)
-`contracts/ClipSealV2.sol`: ERC-7984 cUSDCMock settlement
-(`0xbD875FBC6048461f703691793049Da082CeF9e78`, 6dp). Brand: wrap USDCMock →
-`setOperator(ClipSealV2, until)` → `fund()`. Claim computes payout under
-FHE and `confidentialTransfer`s milli-USD×1000 micro-cUSDC to creator.
-Deploy needs ~0.001 tBNB (current brand balance ~0.00017) + wrap/fund txs.
+## V2 settlement (live)
+`contracts/ClipSealV2.sol`: brand mints USDCMock → approves → `wrap()` to
+cUSDCMock → `setOperator(ClipSealV2, until)` → encrypted `fund()` escrow.
+Creator claim computes payout under FHE and `confidentialTransfer`s
+milli-USD×1000 micro-cUSDC escrow → creator in the same tx.
+Proof: $100 escrow funded, 1,691 views / 55% US claim settled expected
+$8.455 (8,455,000 micro-cUSDC), creator confidential-balance handle non-zero.
+Reproduce: `node scripts/deploy-v2-proof.mjs`.
 
-## Public GitHub repo (user step)
-1. Create empty public repo `IBcoast/clipseal` (no README).
-2. Settings → Deploy keys → add Muse public key with write access.
-3. Muse pushes; enable Pages from `/frontend` for permanent demo URL.
+## Repo
+https://github.com/IBcoast/clipseal
