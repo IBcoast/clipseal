@@ -35,3 +35,25 @@ npm test   # 6 FHE tests: valid / below-min / low-US / cap / total / double-clai
 BSC_TESTNET_PRIVATE_KEY=0x... npm run deploy:bscTestnet
 ```
 Testnet only. No real funds.
+
+## Live demo (judge path, no wallet needed)
+- Frontend: `frontend/index.html` — brand/creator views, presets
+  (valid / below-minimum / low-US / cap), live BSC testnet campaignCount read,
+  links to real encrypted campaign + claim txs. Serve: `python3 -m http.server --directory frontend`
+- Temporary hosted copy (expires 2026-12-31): https://muse.ai/files/1451420171383373/1191888640294784/vh0m5e9sqw6bvw33nr15x7nx/index.html
+- Permanent free host after public repo: GitHub Pages (Settings → Pages → deploy from branch, folder /frontend) or Render Static Site (free, publish dir `frontend`).
+
+## Contract (BSC testnet chain 97)
+`0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00` — proof in PROOF.md.
+
+## V2 settlement (compiled, not yet deployed)
+`contracts/SealedRateV2.sol`: ERC-7984 cUSDCMock settlement
+(`0xbD875FBC6048461f703691793049Da082CeF9e78`, 6dp). Brand: wrap USDCMock →
+`setOperator(SealedRateV2, until)` → `fund()`. Claim computes payout under
+FHE and `confidentialTransfer`s milli-USD×1000 micro-cUSDC to creator.
+Deploy needs ~0.001 tBNB (current brand balance ~0.00017) + wrap/fund txs.
+
+## Public GitHub repo (user step)
+1. Create empty public repo `IBcoast/sealedrate` (no README).
+2. Settings → Deploy keys → add Muse public key with write access.
+3. Muse pushes; enable Pages from `/frontend` for permanent demo URL.

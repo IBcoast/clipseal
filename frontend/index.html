@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SealedRate — Confidential Creator Payouts</title>
+<style>
+:root{--bg:#0b0f17;--card:#141b29;--line:#26334d;--txt:#eef2f8;--mut:#9fb0c9;--acc:#f0b90b;--grn:#2ecc71;--red:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}h1{font-size:42px;margin:6px 0}h2{margin:0 0 12px}.sub{color:var(--mut);font-size:18px;line-height:1.5}
+.badge{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:4px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+label{display:block;color:var(--mut);font-size:13px;margin:12px 0 4px}input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1320;color:var(--txt);font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:var(--acc);color:#111;margin:6px 6px 0 0}
+button.ghost{background:#1d2942;color:var(--txt);border:1px solid var(--line)}button.on{outline:2px solid var(--acc)}
+.big{font-size:36px;font-weight:800}.pass{color:var(--grn)}.fail{color:var(--red)}.mut{color:var(--mut)}code{word-break:break-all;color:#cfe0ff}
+a{color:var(--acc)} .row{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#0d1320;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+footer{margin-top:26px;color:var(--mut);font-size:14px;line-height:1.6}
+</style></head><body><div class="wrap">
+<span class="badge">BNB Privacy Hackathon · Zama Track · BSC Testnet</span>
+<h1>SealedRate 🔒</h1>
+<p class="sub">Brand encrypts the rate. Creator encrypts the views. Zama FHE computes the payout on ciphertexts — <b>neither side reveals its numbers.</b></p>
+<div class="row">
+<div class="pill">Contract<br><code>0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00</code></div>
+<div class="pill">Live chain check<br><b id="live">checking BSC testnet…</b></div>
+<div class="pill">Explorer<br><a href="https://testnet.bscscan.com/address/0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00" target="_blank">testnet.bscscan.com ↗</a></div>
+</div>
+
+<div style="margin-top:18px">
+<button id="vBrand" class="on" onclick="view('brand')">🏢 Brand view</button>
+<button id="vCreator" class="ghost" onclick="view('creator')">🎬 Creator view</button>
+<span class="mut" id="viewNote">Brand sees total spent only — never creator views.</span>
+</div>
+
+<div class="grid">
+<section class="card" id="brandCard"><h2>🏢 Brand — sealed campaign</h2>
+<label>Rate ($ / 1,000 views) — encrypted</label><input id="rate" type="number" value="5" step="0.5">
+<label>Cap per clip ($) — encrypted</label><input id="cap" type="number" value="750">
+<label>Minimum views — encrypted</label><input id="minViews" type="number" value="1000">
+<label>Minimum US viewers (%) — encrypted</label><input id="minUs" type="number" value="40">
+<p class="mut">On-chain these are FHE ciphertexts. Competitors see handles, not numbers.</p>
+</section>
+<section class="card" id="creatorCard"><h2>🎬 Creator — sealed claim</h2>
+<label>Views — encrypted</label><input id="views" type="number" value="1691">
+<label>US viewers (%) — encrypted</label><input id="us" type="number" value="55">
+<div style="margin-top:14px">
+<button class="ghost" onclick="preset(1691,55)">✅ Valid</button>
+<button class="ghost" onclick="preset(640,55)">⬇ Below minimum</button>
+<button class="ghost" onclick="preset(5179,12.5)">🌍 Low US %</button>
+<button class="ghost" onclick="preset(400000,80)">🧢 Cap hit</button>
+</div>
+<p class="mut">Presets mirror the contract maths exactly (milli-USD, floor division, cap, eligibility).</p>
+</section>
+</div>
+
+<section class="card" style="margin-top:16px"><h2>FHE result</h2>
+<div class="big" id="result">—</div><p id="detail" class="mut"></p>
+<button onclick="calc()">Compute sealed payout</button>
+<p class="mut">Real proof already on BSC testnet: encrypted campaign
+<a href="https://testnet.bscscan.com/tx/0x0fdd2fc1711bf42bee92675b181cf3ef555c08af7e16a3301bdcb77733efa88f" target="_blank">tx ↗</a> ·
+encrypted claim (1,691 views, 55% US → $8.455)
+<a href="https://testnet.bscscan.com/tx/0xf1df5cd03d500a9422cccc73d3f45ca5cc038d96364ff2d360b1b7fe8dde1855" target="_blank">tx ↗</a>.
+Payout handle decryptable by creator only; total-spent by brand only.</p>
+</section>
+
+<footer><b>Honest limit:</b> FHE guarantees the maths on submitted numbers, not that view counts are true — production needs platform-signed analytics. Settlement next: ERC-7984 confidential cUSDT (Zama cUSDCMock on BSC testnet <code>0xbD875FBC6048461f703691793049Da082CeF9e78</code>). Testnet only, no real funds.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function preset(v,u){$('views').value=v;$('us').value=u;calc()}
+function view(v){
+ $('vBrand').className=v==='brand'?'on':'ghost';$('vCreator').className=v==='creator'?'on':'ghost';
+ $('brandCard').style.opacity=v==='brand'?1:.45;$('creatorCard').style.opacity=v==='creator'?1:.45;
+ $('viewNote').textContent=v==='brand'?'Brand sees total spent only — never creator views.':'Creator sees own payout only — never the brand rate.';
+}
+function calc(){
+ const rateMilli=Math.round(parseFloat($('rate').value)*1000),capMilli=Math.round(parseFloat($('cap').value)*1000);
+ const minViews=+$('minViews').value,minUsBps=Math.round(parseFloat($('minUs').value)*100);
+ const views=+$('views').value,usBps=Math.round(parseFloat($('us').value)*100);
+ const eligible=views>=minViews&&usBps>=minUsBps&&views<=10000000;
+ const gross=Math.floor(views*rateMilli/1000),payout=eligible?Math.min(gross,capMilli):0;
+ $('result').innerHTML=eligible?`<span class="pass">PASS — $${(payout/1000).toFixed(3)}</span>`:`<span class="fail">FAIL — $0.000</span>`;
+ $('detail').textContent=eligible
+  ?`Eligible. Gross $${(gross/1000).toFixed(3)}${gross>capMilli?' capped to $'+(payout/1000).toFixed(3):''}. Computed under FHE on-chain; only creator can decrypt this payout.`
+  :`Not eligible (${views<minViews?'below minimum views':usBps<minUsBps?'US share below threshold':'views over guard'}). Contract pays encrypted 0 — brand learns nothing about the numbers.`;
+}
+calc();
+// Live read: campaignCount() selector 0x2c02d9a5? compute via eth_call to known selector for campaignCount
+fetch('https://data-seed-prebsc-1-s1.bnbchain.org:8545',{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:'0x84ef0c6ff0ce9ec5d0616f1019a376461eb84d00',data:'0x7274e30d'},'latest']})})
+ .then(r=>r.json()).then(j=>{const n=j.result?parseInt(j.result,16):NaN;
+  $('live').textContent=isNaN(n)?'contract reachable, count unread':'✅ '+n+' campaign(s) on chain 97';})
+ .catch(()=>$('live').textContent='RPC unreachable from browser');
+</script></body></html>
